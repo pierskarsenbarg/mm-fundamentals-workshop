@@ -9,9 +9,6 @@ public sealed class StorageComponentArgs : ResourceArgs
 {
     [Input("resourceGroupName")]
     public Input<string> ResourceGroupName { get; set; } = null!;
-
-    [Input("baseName")]
-    public Input<string> BaseName { get; set; } = null!;
 }
 
 /// <summary>
@@ -29,10 +26,10 @@ public class StorageComponent : ComponentResource
         : base("custom:StorageComponent", name, options)
     {
         // Create Azure Storage Account with Standard LRS redundancy
-        var storageAccount = new StorageAccount($"{args.BaseName}-storage", new StorageAccountArgs
+        var storageAccount = new StorageAccount($"{name}-storage", new StorageAccountArgs
         {
             ResourceGroupName = args.ResourceGroupName,
-            AccountName = args.BaseName.Apply(name => $"{name}storage"),
+            AccountName = $"{name}storage",
             Kind = Kind.StorageV2,
             Sku = new Pulumi.AzureNative.Storage.Inputs.SkuArgs
             {
@@ -41,11 +38,11 @@ public class StorageComponent : ComponentResource
         }, new CustomResourceOptions { Parent = this });
 
         // Create private blob container within the storage account
-        var storageContainer = new BlobContainer($"{args.BaseName}-container", new BlobContainerArgs
+        var storageContainer = new BlobContainer($"{name}-container", new BlobContainerArgs
         {
             ResourceGroupName = args.ResourceGroupName,
             AccountName = storageAccount.Name,
-            ContainerName = "data",
+            ContainerName = $"{name}",
             PublicAccess = PublicAccess.None
         }, new CustomResourceOptions { Parent = this });
 

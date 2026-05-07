@@ -8,25 +8,25 @@ class ComponentsStackRefsApp : Stack
         var baseName = config.Require("baseName");
 
         //**ALT 1: get from stack reference
-        // var baseStackProjectName = config.Require("baseStackProjectName");
-        // var baseStackName = config.Require("baseStackName");
+        var baseStackProjectName = config.Require("baseStackProjectName");
+        var baseStackName = config.Require("baseStackName");
 
         // Build the full stack reference path: org/project/stack
-        // var stackName = Pulumi.Deployment.Instance.StackName;
-        // var orgName = Pulumi.Deployment.Instance.OrganizationName;
-        // var baseStackFullName = $"{orgName}/{baseStackProjectName}/{baseStackName}";
+        var stackName = Pulumi.Deployment.Instance.StackName;
+        var orgName = Pulumi.Deployment.Instance.OrganizationName;
+        var baseStackFullName = $"{orgName}/{baseStackProjectName}/{baseStackName}";
 
         // // Create reference to the base infrastructure stack
-        // var baseStackRef = new StackReference(baseStackFullName);
+        var baseStackRef = new StackReference(baseStackFullName);
 
         // // Get the resource group name from the base stack's outputs
-        // var resourceGroupName = stackOutput(baseStackRef, "ResourceGroupName");
+        var resourceGroupName = stackOutput(baseStackRef, "ResourceGroupName");
 
         //**ALT 2: get from environment
-        var resourceGroupName = config.Require("resourceGroupName");
+        // var resourceGroupName = config.Require("resourceGroupName");
 
         // Create storage resources using the custom component
-        var storage = new StorageComponent("storage", new StorageComponentArgs
+        var storage = new StorageComponent(baseName, new StorageComponentArgs
         {
             ResourceGroupName = resourceGroupName,
             BaseName = baseName
